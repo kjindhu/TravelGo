@@ -2,6 +2,8 @@
 
 **TravelGo** is a full-stack, responsive travel booking web application built with **Python Flask**, **Bootstrap 5**, **JavaScript**, **Jinja2**, and **AWS (`boto3`)**.
 
+This is the project Demo link http://13.206.101.107:5000  (available only when server is running)
+
 Users can register, log in, update their profile, search and book **Buses (with interactive seat selection)**, **Trains**, **Flights**, and **Hotels (Luxury & Budget)**, view booking summaries, inspect booking history, and cancel bookings.
 
 The app works **immediately in local Demo Mode** before any AWS resources are created, and switches cleanly to **Amazon DynamoDB** and **Amazon SNS** via environment variables when deployed on **Amazon EC2** with an **IAM Role**.
