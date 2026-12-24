@@ -1,0 +1,207 @@
+{% extends "base.html" %}
+{% block title %}Train Booking | TravelGo{% endblock %}
+
+{% block content %}
+<section class="tg-page-header">
+    <div class="container">
+        <h2 class="fw-bold mb-1"><i class="bi bi-train-front-fill me-2"></i>Book Train Tickets</h2>
+        <p class="text-white-50 mb-0">Find Rajdhani, Shatabdi, Vande Bharat and express trains across coach classes.</p>
+    </div>
+</section>
+
+<div class="container">
+    <div class="tg-filter-card mb-4">
+        <form method="GET" action="{{ url_for('trains') }}" class="row g-3 align-items-end">
+            <div class="col-md-3">
+                <label class="form-label fw-semibold small text-muted">Source</label>
+                <input type="text" id="train-src" name="source" class="form-control"
+                       list="city-options" value="{{ source }}" placeholder="Any station / city">
+            </div>
+            <div class="col-md-auto text-center d-none d-md-block">
+                <button type="button" class="tg-swap-btn" title="Swap stations"
+                        data-swap-source="train-src" data-swap-dest="train-dst">
+                    <i class="bi bi-arrow-left-right"></i>
+                </button>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label fw-semibold small text-muted">Destination</label>
+                <input type="text" id="train-dst" name="destination" class="form-control"
+                       list="city-options" value="{{ destination }}" placeholder="Any station / city">
+            </div>
+            <div class="col-md-2">
+                <label class="form-label fw-semibold small text-muted">Journey Date</label>
+                <input type="date" name="journey_date" class="form-control"
+                       value="{{ journey_date }}" min="{{ today_iso }}">
+            </div>
+            <div class="col-md-auto flex-grow-1 d-flex gap-2">
+                <button type="submit" class="btn btn-tg-accent flex-grow-1">
+                    <i class="bi bi-search me-1"></i>Search
+                </button>
+                {% if searched %}
+                <a href="{{ url_for('trains') }}" class="btn btn-outline-secondary rounded-3">Reset</a>
+                {% endif %}
+            </div>
+        </form>
+        <div class="mt-3 d-flex flex-wrap gap-2 align-items-center">
+            <span class="small text-muted fw-semibold">Popular routes:</span>
+            {% for src, dst in popular_routes %}
+            <a class="tg-route-chip"
+               href="{{ url_for('trains', source=src, destination=dst, journey_date=journey_date) }}">
+                {{ src }} <i class="bi bi-arrow-right"></i> {{ dst }}
+            </a>
+            {% endfor %}
+        </div>
+    </div>
+
+    <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+        <h5 class="fw-bold mb-0">
+            {{ trains|length }} Train{% if trains|length != 1 %}s{% endif %} Available
+            <span class="text-muted fw-normal fs-6">for {{ journey_date }}</span>
+        </h5>
+        <span class="badge bg-light text-secondary border">Demo Catalog Data</span>
+    </div>
+
+    {% if trains %}
+    <div class="d-grid gap-3">
+        {% for train in trains %}
+        <div class="tg-card p-4">
+            <div class="row g-3 align-items-center">
+                <div class="col-lg-4">
+                    <div class="d-flex align-items-center gap-2 mb-1">
+                        <span class="badge bg-success bg-opacity-10 text-success">#{{ train.number }}</span>
+                        <span class="badge bg-light text-muted border">{{ train.runs_on }}</span>
+                    </div>
+                    <h5 class="fw-bold mb-2">{{ train.name }}</h5>
+                    <div class="d-flex flex-wrap gap-1">
+                        {% for cls_name, cls_price in train.classes.items() %}
+                        <span class="tg-amenity-badge">{{ cls_name }}: <strong>{{ cls_price|inr }}</strong></span>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <div class="col-lg-4">
+                    <div class="row align-items-center text-center">
+                        <div class="col-4">
+                            <div class="fs-5 fw-bold">{{ train.departure_time }}</div>
+                            <div class="small text-muted">{{ train.source }}</div>
+                        </div>
+                        <div class="col-4">
+                            <div class="small text-muted">{{ train.duration }}</div>
+                            <div class="tg-timeline-line"></div>
+                            <div class="small text-muted">Express</div>
+                        </div>
+                        <div class="col-4">
+                            <div class="fs-5 fw-bold">{{ train.arrival_time }}</div>
+                            <div class="small text-muted">{{ train.destination }}</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-lg-4 text-lg-end">
+                    <div class="small text-muted">Starting from</div>
+                    <div class="tg-price">{{ train.price|inr }}</div>
+                    <div class="small text-success fw-semibold mb-2">
+                        <i class="bi bi-check-circle me-1"></i>{{ train.available_seats }} seats available
+                    </div>
+                    {% if current_user %}
+                    <button type="button" class="btn btn-tg-primary px-4"
+                            data-bs-toggle="modal" data-bs-target="#trainBookingModal"
+                            data-train-id="{{ train.id }}"
+                            data-train-name="{{ train.name }}"
+                            data-train-number="{{ train.number }}"
+                            data-source="{{ train.source }}"
+                            data-destination="{{ train.destination }}"
+                            data-journey-date="{{ journey_date }}"
+                            data-classes='{{ train.classes|tojson }}'>
+                        <i class="bi bi-ticket-perforated me-1"></i>Book Train
+                    </button>
+                    {% else %}
+                    <a href="{{ url_for('login', next=request.full_path) }}" class="btn btn-tg-primary px-4">
+                        Login to Book
+                    </a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="tg-card-static p-5 text-center">
+        <i class="bi bi-train-front fs-1 text-muted mb-2 d-block"></i>
+        <h5 class="fw-bold">No trains found for this route</h5>
+        <p class="text-muted mb-3">Try one of the popular train routes above or show all sample trains.</p>
+        <a href="{{ url_for('trains') }}" class="btn btn-tg-primary">Show All Trains</a>
+    </div>
+    {% endif %}
+</div>
+
+<!-- Train Booking Modal -->
+{% if current_user %}
+<div class="modal fade" id="trainBookingModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <form method="POST" action="{{ url_for('book_train') }}" class="modal-content border-0 shadow-lg rounded-4">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <input type="hidden" id="train-id-input" name="train_id">
+            <input type="hidden" id="train-date-input" name="journey_date">
+
+            <div class="modal-header border-0 pb-0">
+                <div>
+                    <h5 class="modal-title fw-bold" id="train-modal-title">Book Train</h5>
+                    <p class="small text-muted mb-0" id="train-modal-route"></p>
+                </div>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+
+            <div class="modal-body">
+                <div class="row g-3">
+                    <div class="col-md-8">
+                        <label class="form-label fw-semibold small">Coach Class</label>
+                        <select id="train-class-select" name="travel_class" class="form-select" required></select>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label fw-semibold small">Passengers</label>
+                        <input type="number" id="train-pax-count" name="passenger_count" class="form-control"
+                               min="1" max="{{ max_passengers }}" value="1" required>
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label fw-semibold small">Primary Passenger Name</label>
+                        <input type="text" name="passenger_name" class="form-control"
+                               value="{{ current_user.full_name }}" required>
+                    </div>
+                    <div class="col-sm-4">
+                        <label class="form-label fw-semibold small">Age</label>
+                        <input type="number" name="passenger_age" class="form-control" min="1" max="120" value="28" required>
+                    </div>
+                    <div class="col-sm-4">
+                        <label class="form-label fw-semibold small">Gender</label>
+                        <select name="passenger_gender" class="form-select">
+                            <option value="Male">Male</option>
+                            <option value="Female">Female</option>
+                            <option value="Other">Other</option>
+                            <option value="Prefer not to say">Prefer not to say</option>
+                        </select>
+                    </div>
+                    <div class="col-sm-4">
+                        <label class="form-label fw-semibold small">Phone</label>
+                        <input type="tel" name="passenger_phone" class="form-control" placeholder="9876543210" required>
+                    </div>
+                </div>
+
+                <div class="p-3 rounded-3 mt-3 d-flex justify-content-between align-items-center"
+                     style="background:#f0f9ff; border: 1px solid #bae6fd;">
+                    <span class="fw-semibold">Estimated Total</span>
+                    <span class="fs-4 fw-bold text-primary" id="train-modal-total">{{ currency }}0</span>
+                </div>
+            </div>
+
+            <div class="modal-footer border-0 pt-0">
+                <button type="button" class="btn btn-outline-secondary rounded-3" data-bs-dismiss="modal">Cancel</button>
+                <button type="submit" class="btn btn-tg-accent px-4">
+                    <i class="bi bi-check-circle me-1"></i>Confirm Booking
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,389 @@
+{% extends "base.html" %}
+{% block title %}TravelGo — Book Buses, Trains, Flights & Hotels{% endblock %}
+
+{% block content %}
+<!-- Hero Banner -->
+<section class="tg-hero">
+    <div class="container">
+        <div class="row align-items-center g-4">
+            <div class="col-lg-8">
+                <span class="tg-hero-badge">
+                    <i class="bi bi-cloud-arrow-up-fill text-warning"></i>
+                    Cloud-Ready Travel Booking · Buses, Trains, Flights &amp; Hotels
+                </span>
+                <h1 class="display-4 mb-3">
+                    One Smart Platform for <span style="color:#38bdf8;">Every Journey</span>
+                </h1>
+                <p class="tg-hero-subtitle mb-0">
+                    Search, compare, and book buses with live interactive seat selection, express trains,
+                    domestic flights, and luxury or budget hotels — all in one fast, secure web app.
+                </p>
+            </div>
+            <div class="col-lg-4 d-none d-lg-block text-end">
+                <div class="p-4 rounded-4" style="background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.18);">
+                    <div class="row g-3 text-start">
+                        <div class="col-6">
+                            <div class="fs-4 fw-bold">14+</div>
+                            <div class="small text-white-50">Bus Routes</div>
+                        </div>
+                        <div class="col-6">
+                            <div class="fs-4 fw-bold">12+</div>
+                            <div class="small text-white-50">Express Trains</div>
+                        </div>
+                        <div class="col-6">
+                            <div class="fs-4 fw-bold">12+</div>
+                            <div class="small text-white-50">Flight Options</div>
+                        </div>
+                        <div class="col-6">
+                            <div class="fs-4 fw-bold">14+</div>
+                            <div class="small text-white-50">Curated Hotels</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Floating Tabbed Search Card -->
+<div class="container tg-search-wrapper">
+    <div class="tg-search-card">
+        <ul class="nav nav-tabs tg-search-tabs" id="searchTabs" role="tablist">
+            <li class="nav-item" role="presentation">
+                <button class="nav-link active" id="tab-bus" data-bs-toggle="tab" data-bs-target="#pane-bus"
+                        type="button" role="tab" aria-selected="true">
+                    <i class="bi bi-bus-front"></i>Buses
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" id="tab-train" data-bs-toggle="tab" data-bs-target="#pane-train"
+                        type="button" role="tab" aria-selected="false">
+                    <i class="bi bi-train-front"></i>Trains
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" id="tab-flight" data-bs-toggle="tab" data-bs-target="#pane-flight"
+                        type="button" role="tab" aria-selected="false">
+                    <i class="bi bi-airplane"></i>Flights
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" id="tab-hotel" data-bs-toggle="tab" data-bs-target="#pane-hotel"
+                        type="button" role="tab" aria-selected="false">
+                    <i class="bi bi-building"></i>Hotels
+                </button>
+            </li>
+        </ul>
+
+        <div class="tab-content p-4">
+            <!-- Bus Search Form -->
+            <div class="tab-pane fade show active" id="pane-bus" role="tabpanel">
+                <form method="GET" action="{{ url_for('buses') }}" class="row g-3 align-items-end">
+                    <div class="col-md-4">
+                        <label class="form-label fw-semibold small text-muted">From City</label>
+                        <input type="text" id="home-bus-src" name="source" class="form-control form-control-lg"
+                               list="city-options" placeholder="e.g., Hyderabad">
+                    </div>
+                    <div class="col-md-auto text-center d-none d-md-block">
+                        <button type="button" class="tg-swap-btn mb-1" title="Swap cities"
+                                data-swap-source="home-bus-src" data-swap-dest="home-bus-dst">
+                            <i class="bi bi-arrow-left-right"></i>
+                        </button>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label fw-semibold small text-muted">To City</label>
+                        <input type="text" id="home-bus-dst" name="destination" class="form-control form-control-lg"
+                               list="city-options" placeholder="e.g., Bengaluru">
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label fw-semibold small text-muted">Travel Date</label>
+                        <input type="date" name="travel_date" class="form-control form-control-lg"
+                               value="{{ today_iso }}" min="{{ today_iso }}">
+                    </div>
+                    <div class="col-md-auto flex-grow-1">
+                        <button type="submit" class="btn btn-tg-accent btn-lg w-100">
+                            <i class="bi bi-search me-1"></i>Search Buses
+                        </button>
+                    </div>
+                </form>
+                <div class="mt-3 d-flex flex-wrap gap-2 align-items-center">
+                    <span class="small text-muted fw-semibold">Popular:</span>
+                    {% for src, dst in popular_bus_routes %}
+                    <a class="tg-route-chip"
+                       href="{{ url_for('buses', source=src, destination=dst, travel_date=today_iso) }}">
+                        {{ src }} <i class="bi bi-arrow-right"></i> {{ dst }}
+                    </a>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <!-- Train Search Form -->
+            <div class="tab-pane fade" id="pane-train" role="tabpanel">
+                <form method="GET" action="{{ url_for('trains') }}" class="row g-3 align-items-end">
+                    <div class="col-md-4">
+                        <label class="form-label fw-semibold small text-muted">From Station / City</label>
+                        <input type="text" id="home-train-src" name="source" class="form-control form-control-lg"
+                               list="city-options" placeholder="e.g., Mumbai">
+                    </div>
+                    <div class="col-md-auto text-center d-none d-md-block">
+                        <button type="button" class="tg-swap-btn mb-1" title="Swap stations"
+                                data-swap-source="home-train-src" data-swap-dest="home-train-dst">
+                            <i class="bi bi-arrow-left-right"></i>
+                        </button>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label fw-semibold small text-muted">To Station / City</label>
+                        <input type="text" id="home-train-dst" name="destination" class="form-control form-control-lg"
+                               list="city-options" placeholder="e.g., Delhi">
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label fw-semibold small text-muted">Journey Date</label>
+                        <input type="date" name="journey_date" class="form-control form-control-lg"
+                               value="{{ today_iso }}" min="{{ today_iso }}">
+                    </div>
+                    <div class="col-md-auto flex-grow-1">
+                        <button type="submit" class="btn btn-tg-accent btn-lg w-100">
+                            <i class="bi bi-search me-1"></i>Search Trains
+                        </button>
+                    </div>
+                </form>
+                <div class="mt-3 d-flex flex-wrap gap-2 align-items-center">
+                    <span class="small text-muted fw-semibold">Popular:</span>
+                    {% for src, dst in popular_train_routes %}
+                    <a class="tg-route-chip"
+                       href="{{ url_for('trains', source=src, destination=dst, journey_date=today_iso) }}">
+                        {{ src }} <i class="bi bi-arrow-right"></i> {{ dst }}
+                    </a>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <!-- Flight Search Form -->
+            <div class="tab-pane fade" id="pane-flight" role="tabpanel">
+                <form method="GET" action="{{ url_for('flights') }}" class="row g-3 align-items-end">
+                    <div class="col-md-4">
+                        <label class="form-label fw-semibold small text-muted">From</label>
+                        <input type="text" id="home-flight-src" name="source" class="form-control form-control-lg"
+                               list="city-options" placeholder="e.g., Hyderabad or HYD">
+                    </div>
+                    <div class="col-md-auto text-center d-none d-md-block">
+                        <button type="button" class="tg-swap-btn mb-1" title="Swap airports"
+                                data-swap-source="home-flight-src" data-swap-dest="home-flight-dst">
+                            <i class="bi bi-arrow-left-right"></i>
+                        </button>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label fw-semibold small text-muted">Destination</label>
+                        <input type="text" id="home-flight-dst" name="destination" class="form-control form-control-lg"
+                               list="city-options" placeholder="e.g., Bengaluru or BLR">
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label fw-semibold small text-muted">Departure Date</label>
+                        <input type="date" name="departure_date" class="form-control form-control-lg"
+                               value="{{ today_iso }}" min="{{ today_iso }}">
+                    </div>
+                    <div class="col-md-auto flex-grow-1">
+                        <button type="submit" class="btn btn-tg-accent btn-lg w-100">
+                            <i class="bi bi-search me-1"></i>Search Flights
+                        </button>
+                    </div>
+                </form>
+                <div class="mt-3 d-flex flex-wrap gap-2 align-items-center">
+                    <span class="small text-muted fw-semibold">Popular:</span>
+                    {% for src, dst in popular_flight_routes %}
+                    <a class="tg-route-chip"
+                       href="{{ url_for('flights', source=src, destination=dst, departure_date=today_iso) }}">
+                        {{ src }} <i class="bi bi-arrow-right"></i> {{ dst }}
+                    </a>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <!-- Hotel Search Form -->
+            <div class="tab-pane fade" id="pane-hotel" role="tabpanel">
+                <form method="GET" action="{{ url_for('hotels') }}" class="row g-3 align-items-end">
+                    <div class="col-md-3">
+                        <label class="form-label fw-semibold small text-muted">City</label>
+                        <input type="text" name="city" class="form-control form-control-lg"
+                               list="city-options" placeholder="e.g., Goa, Mumbai">
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label fw-semibold small text-muted">Check-in</label>
+                        <input type="date" id="home-hotel-in" name="check_in" class="form-control form-control-lg"
+                               value="{{ today_iso }}" min="{{ today_iso }}" data-checkin-for="home-hotel-out">
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label fw-semibold small text-muted">Check-out</label>
+                        <input type="date" id="home-hotel-out" name="check_out" class="form-control form-control-lg"
+                               value="{{ tomorrow_iso }}" min="{{ tomorrow_iso }}">
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label fw-semibold small text-muted">Category</label>
+                        <select name="category" class="form-select form-select-lg">
+                            <option value="All">All Stays</option>
+                            <option value="Luxury">Luxury</option>
+                            <option value="Budget">Budget</option>
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <button type="submit" class="btn btn-tg-accent btn-lg w-100">
+                            <i class="bi bi-search me-1"></i>Search Hotels
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Quick Service Category Cards -->
+<section class="container mt-5 pt-2">
+    <div class="text-center mb-4">
+        <h2 class="fw-bold">Everything You Need to Travel</h2>
+        <p class="text-muted mb-0">Pick your mode of transport or a comfortable stay in seconds.</p>
+    </div>
+    <div class="row g-4">
+        <div class="col-md-6 col-lg-3">
+            <a href="{{ url_for('buses') }}" class="text-decoration-none text-reset">
+                <div class="tg-card p-4 h-100">
+                    <div class="tg-service-icon bg-primary bg-opacity-10 text-primary mb-3">
+                        <i class="bi bi-bus-front-fill"></i>
+                    </div>
+                    <h5 class="fw-bold">Bus Tickets</h5>
+                    <p class="text-muted small mb-2">Interactive seat map, AC sleepers, Volvo coaches, instant confirmation.</p>
+                    <span class="small fw-semibold text-primary">Explore Buses <i class="bi bi-arrow-right"></i></span>
+                </div>
+            </a>
+        </div>
+        <div class="col-md-6 col-lg-3">
+            <a href="{{ url_for('trains') }}" class="text-decoration-none text-reset">
+                <div class="tg-card p-4 h-100">
+                    <div class="tg-service-icon bg-success bg-opacity-10 text-success mb-3">
+                        <i class="bi bi-train-front-fill"></i>
+                    </div>
+                    <h5 class="fw-bold">Train Tickets</h5>
+                    <p class="text-muted small mb-2">Rajdhani, Shatabdi, Vande Bharat &amp; express routes across classes.</p>
+                    <span class="small fw-semibold text-success">Explore Trains <i class="bi bi-arrow-right"></i></span>
+                </div>
+            </a>
+        </div>
+        <div class="col-md-6 col-lg-3">
+            <a href="{{ url_for('flights') }}" class="text-decoration-none text-reset">
+                <div class="tg-card p-4 h-100">
+                    <div class="tg-service-icon bg-info bg-opacity-10 text-info mb-3">
+                        <i class="bi bi-airplane-fill"></i>
+                    </div>
+                    <h5 class="fw-bold">Flights</h5>
+                    <p class="text-muted small mb-2">Compare non-stop domestic flights across Economy &amp; Business cabins.</p>
+                    <span class="small fw-semibold text-info">Explore Flights <i class="bi bi-arrow-right"></i></span>
+                </div>
+            </a>
+        </div>
+        <div class="col-md-6 col-lg-3">
+            <a href="{{ url_for('hotels') }}" class="text-decoration-none text-reset">
+                <div class="tg-card p-4 h-100">
+                    <div class="tg-service-icon bg-warning bg-opacity-10 text-warning mb-3">
+                        <i class="bi bi-building-fill"></i>
+                    </div>
+                    <h5 class="fw-bold">Hotels</h5>
+                    <p class="text-muted small mb-2">Handpicked Luxury resorts &amp; Budget stays filtered by your dates.</p>
+                    <span class="small fw-semibold text-warning">Explore Hotels <i class="bi bi-arrow-right"></i></span>
+                </div>
+            </a>
+        </div>
+    </div>
+</section>
+
+<!-- Featured Hotels -->
+<section class="container mt-5 pt-2">
+    <div class="d-flex justify-content-between align-items-end mb-4 flex-wrap gap-2">
+        <div>
+            <h2 class="fw-bold mb-1">Featured Stays</h2>
+            <p class="text-muted mb-0">Top-rated Luxury and Budget picks across India.</p>
+        </div>
+        <a href="{{ url_for('hotels') }}" class="btn btn-outline-primary rounded-pill px-4">
+            View All Hotels <i class="bi bi-arrow-right ms-1"></i>
+        </a>
+    </div>
+    <div class="row g-4">
+        {% for hotel in featured_hotels %}
+        <div class="col-md-6 col-lg-3">
+            <div class="tg-card h-100 d-flex flex-column">
+                <div class="tg-hotel-banner" style="background: {{ hotel.gradient }};">
+                    <div class="w-100 d-flex justify-content-between align-items-end">
+                        <span class="badge {% if hotel.category == 'Luxury' %}bg-warning text-dark{% else %}bg-light text-dark{% endif %}">
+                            {{ hotel.category }}
+                        </span>
+                        <span class="badge bg-dark bg-opacity-75">
+                            <i class="bi bi-star-fill text-warning me-1"></i>{{ hotel.rating }}
+                        </span>
+                    </div>
+                </div>
+                <div class="p-3 d-flex flex-column flex-grow-1">
+                    <h6 class="fw-bold mb-1">{{ hotel.name }}</h6>
+                    <p class="text-muted small mb-3">
+                        <i class="bi bi-geo-alt me-1"></i>{{ hotel.location }}
+                    </p>
+                    <div class="mt-auto d-flex justify-content-between align-items-center">
+                        <div>
+                            <span class="fw-bold fs-5 text-dark">{{ hotel.price_per_night|inr }}</span>
+                            <span class="text-muted small">/night</span>
+                        </div>
+                        <a href="{{ url_for('hotels', city=hotel.city, category=hotel.category) }}"
+                           class="btn btn-sm btn-tg-primary">View</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</section>
+
+<!-- Cloud & Security Highlights -->
+<section class="container mt-5 pt-2">
+    <div class="tg-card-static p-4 p-lg-5" style="background: linear-gradient(135deg, #0b2545 0%, #154c79 100%); color: #fff;">
+        <div class="row g-4 align-items-center">
+            <div class="col-lg-5">
+                <span class="badge bg-info text-dark mb-2">AWS Cloud Architecture</span>
+                <h3 class="fw-bold mb-2">Built for Secure Cloud Deployment</h3>
+                <p class="text-white-50 mb-0">
+                    TravelGo separates demo catalog data from real customer bookings so you can test locally
+                    today and connect Amazon DynamoDB, SNS, and an EC2 IAM Role when ready.
+                </p>
+            </div>
+            <div class="col-lg-7">
+                <div class="row g-3">
+                    <div class="col-sm-6">
+                        <div class="p-3 rounded-3 h-100" style="background: rgba(255,255,255,0.08);">
+                            <i class="bi bi-database-fill-lock fs-4 text-info mb-2 d-block"></i>
+                            <div class="fw-bold">Amazon DynamoDB</div>
+                            <div class="small text-white-50">Users, bookings &amp; full booking history tables.</div>
+                        </div>
+                    </div>
+                    <div class="col-sm-6">
+                        <div class="p-3 rounded-3 h-100" style="background: rgba(255,255,255,0.08);">
+                            <i class="bi bi-envelope-paper-fill fs-4 text-warning mb-2 d-block"></i>
+                            <div class="fw-bold">Amazon SNS Emails</div>
+                            <div class="small text-white-50">Reusable confirmation &amp; cancellation alerts.</div>
+                        </div>
+                    </div>
+                    <div class="col-sm-6">
+                        <div class="p-3 rounded-3 h-100" style="background: rgba(255,255,255,0.08);">
+                            <i class="bi bi-shield-lock-fill fs-4 text-success mb-2 d-block"></i>
+                            <div class="fw-bold">IAM Role Security</div>
+                            <div class="small text-white-50">Zero hardcoded AWS keys — default boto3 chain.</div>
+                        </div>
+                    </div>
+                    <div class="col-sm-6">
+                        <div class="p-3 rounded-3 h-100" style="background: rgba(255,255,255,0.08);">
+                            <i class="bi bi-hdd-rack-fill fs-4 text-light mb-2 d-block"></i>
+                            <div class="fw-bold">EC2 + Gunicorn Ready</div>
+                            <div class="small text-white-50">Step-by-step Linux production deployment guide.</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

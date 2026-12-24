@@ -1,0 +1,148 @@
+{% extends "base.html" %}
+{% block title %}Select Seats — {{ bus.name }} | TravelGo{% endblock %}
+
+{% block content %}
+<section class="tg-page-header">
+    <div class="container">
+        <a href="{{ url_for('buses', source=bus.source, destination=bus.destination, travel_date=travel_date) }}"
+           class="text-white-50 text-decoration-none small d-inline-block mb-2">
+            <i class="bi bi-arrow-left me-1"></i>Back to Bus Results
+        </a>
+        <h2 class="fw-bold mb-1">{{ bus.name }}</h2>
+        <p class="text-white-50 mb-0">
+            {{ bus.source }} <i class="bi bi-arrow-right mx-1"></i> {{ bus.destination }}
+            &nbsp;·&nbsp; {{ travel_date }}
+            &nbsp;·&nbsp; {{ bus.departure_time }} – {{ bus.arrival_time }} ({{ bus.duration }})
+        </p>
+    </div>
+</section>
+
+<div class="container pt-5">
+    <div class="row g-4">
+        <!-- Interactive Seat Layout -->
+        <div class="col-lg-6">
+            <div class="tg-card-static p-4">
+                <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+                    <h5 class="fw-bold mb-0"><i class="bi bi-grid-3x3-gap-fill text-primary me-2"></i>Choose Your Seats</h5>
+                    <span class="small text-muted">Max {{ max_seats }} seats per booking</span>
+                </div>
+
+                <!-- Legend -->
+                <div class="d-flex justify-content-center gap-4 small mb-4">
+                    <div><span class="seat-legend-box available me-1"></span> Available</div>
+                    <div><span class="seat-legend-box selected me-1"></span> Selected</div>
+                    <div><span class="seat-legend-box booked me-1"></span> Booked</div>
+                </div>
+
+                <div class="bus-cabin" id="bus-seat-grid"
+                     data-price="{{ bus.price }}"
+                     data-max-seats="{{ max_seats }}"
+                     data-currency="{{ currency }}">
+                    <div class="bus-front">
+                        <span><i class="bi bi-door-open me-1"></i>Entry</span>
+                        <span><i class="bi bi-vinyl me-1"></i>Driver</span>
+                    </div>
+
+                    {% for row in seat_layout %}
+                    <div class="seat-row">
+                        {% for seat in row[:2] %}
+                        <button type="button"
+                                class="seat-btn {% if seat in booked_seats %}booked{% endif %}"
+                                data-seat="{{ seat }}"
+                                {% if seat in booked_seats %}disabled title="Already booked"{% endif %}>
+                            {{ seat }}
+                        </button>
+                        {% endfor %}
+                        <div class="text-center text-muted small">{{ loop.index }}</div>
+                        {% for seat in row[2:] %}
+                        <button type="button"
+                                class="seat-btn {% if seat in booked_seats %}booked{% endif %}"
+                                data-seat="{{ seat }}"
+                                {% if seat in booked_seats %}disabled title="Already booked"{% endif %}>
+                            {{ seat }}
+                        </button>
+                        {% endfor %}
+                    </div>
+                    {% endfor %}
+                </div>
+
+                <div id="seat-limit-warning" class="alert alert-warning py-2 px-3 small mt-3 mb-0 d-none"></div>
+            </div>
+        </div>
+
+        <!-- Passenger Details & Summary Form -->
+        <div class="col-lg-6">
+            <div class="tg-card-static p-4">
+                <h5 class="fw-bold mb-3"><i class="bi bi-person-vcard text-primary me-2"></i>Passenger &amp; Booking Details</h5>
+
+                <form method="POST" action="{{ url_for('bus_seat_selection', bus_id=bus.id) }}">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <input type="hidden" name="travel_date" value="{{ travel_date }}">
+                    <input type="hidden" id="selected-seats-input" name="selected_seats"
+                           value="{{ selected_seats|join(',') }}">
+
+                    <div class="p-3 rounded-3 bg-light border mb-3">
+                        <div class="d-flex justify-content-between small text-muted mb-1">
+                            <span>Boarding Point</span>
+                            <span>Dropping Point</span>
+                        </div>
+                        <div class="d-flex justify-content-between fw-semibold small mb-3">
+                            <span>{{ bus.boarding_point }}</span>
+                            <span class="text-end">{{ bus.dropping_point }}</span>
+                        </div>
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span class="small fw-semibold">Selected Seats (<span id="selected-count-display">0</span>):</span>
+                            <div id="selected-seats-display" class="text-end">
+                                <span class="text-muted small">No seats selected yet</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Primary Passenger Name</label>
+                        <input type="text" name="passenger_name" class="form-control"
+                               value="{{ current_user.full_name }}" required>
+                    </div>
+
+                    <div class="row g-3 mb-3">
+                        <div class="col-sm-4">
+                            <label class="form-label fw-semibold">Age</label>
+                            <input type="number" name="passenger_age" class="form-control"
+                                   min="1" max="120" value="25" required>
+                        </div>
+                        <div class="col-sm-4">
+                            <label class="form-label fw-semibold">Gender</label>
+                            <select name="passenger_gender" class="form-select">
+                                <option value="Male">Male</option>
+                                <option value="Female">Female</option>
+                                <option value="Other">Other</option>
+                                <option value="Prefer not to say">Prefer not to say</option>
+                            </select>
+                        </div>
+                        <div class="col-sm-4">
+                            <label class="form-label fw-semibold">Phone</label>
+                            <input type="tel" name="passenger_phone" class="form-control"
+                                   placeholder="9876543210" required>
+                        </div>
+                    </div>
+
+                    <div class="p-3 rounded-3 border mb-4" style="background:#f0f9ff; border-color:#bae6fd !important;">
+                        <div class="d-flex justify-content-between small mb-1">
+                            <span>Fare per seat</span>
+                            <strong>{{ bus.price|inr }}</strong>
+                        </div>
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span class="fw-bold">Total Payable</span>
+                            <span class="fs-4 fw-bold text-primary" id="total-fare-display">{{ currency }}0</span>
+                        </div>
+                    </div>
+
+                    <button type="submit" id="confirm-bus-btn" class="btn btn-tg-accent btn-lg w-100" disabled>
+                        <i class="bi bi-check-circle me-1"></i>Confirm Bus Booking
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}{{ code }} — {{ title }} | TravelGo{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="tg-card-static p-5 text-center mx-auto" style="max-width: 560px;">
+        <div class="display-3 fw-bold text-primary mb-2">{{ code }}</div>
+        <h2 class="fw-bold mb-3">{{ title }}</h2>
+        <p class="text-muted mb-4">{{ message }}</p>
+        <div class="d-flex justify-content-center gap-2">
+            <a href="{{ url_for('index') }}" class="btn btn-tg-primary">
+                <i class="bi bi-house-door me-1"></i>Go Home
+            </a>
+            <a href="{{ url_for('my_bookings') }}" class="btn btn-outline-secondary rounded-3">
+                My Bookings
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}

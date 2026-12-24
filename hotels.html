@@ -1,0 +1,204 @@
+{% extends "base.html" %}
+{% block title %}Hotel Booking | TravelGo{% endblock %}
+
+{% block content %}
+<section class="tg-page-header">
+    <div class="container">
+        <h2 class="fw-bold mb-1"><i class="bi bi-building-fill me-2"></i>Book Hotels &amp; Stays</h2>
+        <p class="text-white-50 mb-0">Filter verified Luxury resorts and Budget hotels by city and stay dates.</p>
+    </div>
+</section>
+
+<div class="container">
+    <div class="tg-filter-card mb-4">
+        <form method="GET" action="{{ url_for('hotels') }}" class="row g-3 align-items-end">
+            <div class="col-md-3">
+                <label class="form-label fw-semibold small text-muted">City or Area</label>
+                <input type="text" name="city" class="form-control" list="city-options"
+                       value="{{ city }}" placeholder="Any city (e.g., Goa)">
+            </div>
+            <div class="col-md-2">
+                <label class="form-label fw-semibold small text-muted">Check-in</label>
+                <input type="date" id="hotel-filter-in" name="check_in" class="form-control"
+                       value="{{ check_in }}" min="{{ today_iso }}" data-checkin-for="hotel-filter-out">
+            </div>
+            <div class="col-md-2">
+                <label class="form-label fw-semibold small text-muted">Check-out</label>
+                <input type="date" id="hotel-filter-out" name="check_out" class="form-control"
+                       value="{{ check_out }}" min="{{ tomorrow_iso }}">
+            </div>
+            <div class="col-md-2">
+                <label class="form-label fw-semibold small text-muted">Category</label>
+                <select name="category" class="form-select">
+                    <option value="All" {% if category == 'All' %}selected{% endif %}>All Categories</option>
+                    <option value="Luxury" {% if category == 'Luxury' %}selected{% endif %}>Luxury</option>
+                    <option value="Budget" {% if category == 'Budget' %}selected{% endif %}>Budget</option>
+                </select>
+            </div>
+            <div class="col-md-3 d-flex gap-2">
+                <button type="submit" class="btn btn-tg-accent flex-grow-1">
+                    <i class="bi bi-search me-1"></i>Search
+                </button>
+                <a href="{{ url_for('hotels') }}" class="btn btn-outline-secondary rounded-3">Reset</a>
+            </div>
+        </form>
+
+        <!-- Quick Category Filter Pills -->
+        <div class="mt-3 d-flex flex-wrap gap-2 align-items-center">
+            <span class="small text-muted fw-semibold">Filter:</span>
+            {% for cat in ['All', 'Luxury', 'Budget'] %}
+            <a href="{{ url_for('hotels', city=city, check_in=check_in, check_out=check_out, category=cat) }}"
+               class="btn btn-sm rounded-pill {% if category == cat %}btn-primary{% else %}btn-outline-secondary{% endif %}">
+                {% if cat == 'Luxury' %}<i class="bi bi-gem me-1"></i>{% elif cat == 'Budget' %}<i class="bi bi-wallet2 me-1"></i>{% endif %}
+                {{ cat }}
+            </a>
+            {% endfor %}
+        </div>
+    </div>
+
+    <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+        <h5 class="fw-bold mb-0">
+            {{ hotels|length }} Hotel{% if hotels|length != 1 %}s{% endif %} Available
+            <span class="text-muted fw-normal fs-6">· {{ nights }} night{% if nights != 1 %}s{% endif %} ({{ check_in }} → {{ check_out }})</span>
+        </h5>
+        <span class="badge bg-light text-secondary border">Demo Catalog Data</span>
+    </div>
+
+    {% if hotels %}
+    <div class="row g-4">
+        {% for hotel in hotels %}
+        <div class="col-md-6 col-lg-4">
+            <div class="tg-card h-100 d-flex flex-column">
+                <div class="tg-hotel-banner" style="background: {{ hotel.gradient }};">
+                    <div class="w-100 d-flex justify-content-between align-items-end">
+                        <span class="badge {% if hotel.category == 'Luxury' %}bg-warning text-dark{% else %}bg-light text-dark{% endif %} px-2 py-1">
+                            {{ hotel.category }}
+                        </span>
+                        <span class="badge bg-dark bg-opacity-75 px-2 py-1">
+                            <i class="bi bi-star-fill text-warning me-1"></i>{{ hotel.rating }}
+                            <span class="text-white-50 fw-normal">({{ hotel.reviews }})</span>
+                        </span>
+                    </div>
+                </div>
+                <div class="p-4 d-flex flex-column flex-grow-1">
+                    <h5 class="fw-bold mb-1">{{ hotel.name }}</h5>
+                    <p class="small text-muted mb-2">
+                        <i class="bi bi-geo-alt-fill text-danger me-1"></i>{{ hotel.location }}
+                    </p>
+                    <div class="d-flex flex-wrap gap-1 mb-3">
+                        {% for item in hotel.amenities %}
+                        <span class="tg-amenity-badge">{{ item }}</span>
+                        {% endfor %}
+                    </div>
+
+                    <div class="mt-auto pt-3 border-top d-flex justify-content-between align-items-end">
+                        <div>
+                            <div class="small text-success fw-semibold mb-1">
+                                <i class="bi bi-door-open me-1"></i>{{ hotel.available_rooms }} rooms left
+                            </div>
+                            <span class="tg-price">{{ hotel.price_per_night|inr }}</span>
+                            <span class="small text-muted">/night</span>
+                        </div>
+                        {% if current_user %}
+                        <button type="button" class="btn btn-tg-primary"
+                                data-bs-toggle="modal" data-bs-target="#hotelBookingModal"
+                                data-hotel-id="{{ hotel.id }}"
+                                data-hotel-name="{{ hotel.name }}"
+                                data-location="{{ hotel.location }}"
+                                data-category="{{ hotel.category }}"
+                                data-price="{{ hotel.price_per_night }}"
+                                data-available-rooms="{{ hotel.available_rooms }}"
+                                data-check-in="{{ check_in }}"
+                                data-check-out="{{ check_out }}">
+                            Book Stay
+                        </button>
+                        {% else %}
+                        <a href="{{ url_for('login', next=request.full_path) }}" class="btn btn-tg-primary">
+                            Login to Book
+                        </a>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="tg-card-static p-5 text-center">
+        <i class="bi bi-building fs-1 text-muted mb-2 d-block"></i>
+        <h5 class="fw-bold">No hotels match these filters</h5>
+        <p class="text-muted mb-3">Try selecting "All Categories" or clearing the city filter.</p>
+        <a href="{{ url_for('hotels') }}" class="btn btn-tg-primary">Show All Hotels</a>
+    </div>
+    {% endif %}
+</div>
+
+<!-- Hotel Booking Modal -->
+{% if current_user %}
+<div class="modal fade" id="hotelBookingModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <form method="POST" action="{{ url_for('book_hotel') }}" class="modal-content border-0 shadow-lg rounded-4">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <input type="hidden" id="hotel-id-input" name="hotel_id">
+
+            <div class="modal-header border-0 pb-0">
+                <div>
+                    <h5 class="modal-title fw-bold" id="hotel-modal-title">Book Hotel</h5>
+                    <p class="small text-muted mb-0" id="hotel-modal-location"></p>
+                </div>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+
+            <div class="modal-body">
+                <div class="row g-3">
+                    <div class="col-sm-6">
+                        <label class="form-label fw-semibold small">Check-in Date</label>
+                        <input type="date" id="hotel-checkin-input" name="check_in" class="form-control"
+                               min="{{ today_iso }}" data-checkin-for="hotel-checkout-input" required>
+                    </div>
+                    <div class="col-sm-6">
+                        <label class="form-label fw-semibold small">Check-out Date</label>
+                        <input type="date" id="hotel-checkout-input" name="check_out" class="form-control"
+                               min="{{ tomorrow_iso }}" required>
+                    </div>
+                    <div class="col-sm-6">
+                        <label class="form-label fw-semibold small">Rooms</label>
+                        <input type="number" id="hotel-rooms-input" name="rooms" class="form-control"
+                               min="1" max="{{ max_rooms }}" value="1" required>
+                    </div>
+                    <div class="col-sm-6">
+                        <label class="form-label fw-semibold small">Guests</label>
+                        <input type="number" name="guests" class="form-control" min="1" max="16" value="2" required>
+                    </div>
+                    <div class="col-sm-7">
+                        <label class="form-label fw-semibold small">Primary Guest Name</label>
+                        <input type="text" name="guest_name" class="form-control"
+                               value="{{ current_user.full_name }}" required>
+                    </div>
+                    <div class="col-sm-5">
+                        <label class="form-label fw-semibold small">Phone</label>
+                        <input type="tel" name="guest_phone" class="form-control" placeholder="9876543210" required>
+                    </div>
+                </div>
+
+                <div class="p-3 rounded-3 mt-3 d-flex justify-content-between align-items-center"
+                     style="background:#f0f9ff; border: 1px solid #bae6fd;">
+                    <div>
+                        <span class="fw-semibold d-block">Total Stay Price</span>
+                        <span class="small text-muted" id="hotel-nights-label">1 night</span>
+                    </div>
+                    <span class="fs-4 fw-bold text-primary" id="hotel-modal-total">{{ currency }}0</span>
+                </div>
+            </div>
+
+            <div class="modal-footer border-0 pt-0">
+                <button type="button" class="btn btn-outline-secondary rounded-3" data-bs-dismiss="modal">Cancel</button>
+                <button type="submit" class="btn btn-tg-accent px-4">
+                    <i class="bi bi-check-circle me-1"></i>Confirm Hotel Booking
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endif %}
+{% endblock %}

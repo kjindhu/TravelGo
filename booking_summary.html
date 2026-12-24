@@ -1,0 +1,178 @@
+{% extends "base.html" %}
+{% block title %}Booking Summary {{ booking.booking_id }} | TravelGo{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="mx-auto" style="max-width: 760px;">
+        {% if notify_detail %}
+        <div class="alert alert-info border-0 shadow-sm rounded-3 mb-4 no-print">
+            <i class="bi bi-envelope-check me-2"></i>{{ notify_detail }}
+        </div>
+        {% endif %}
+
+        <div class="tg-ticket">
+            <div class="tg-ticket-header">
+                <div class="d-flex justify-content-between align-items-start flex-wrap gap-3">
+                    <div>
+                        <span class="badge bg-light text-dark mb-2">
+                            <i class="bi
+                                {% if booking.booking_type == 'Bus' %}bi-bus-front
+                                {% elif booking.booking_type == 'Train' %}bi-train-front
+                                {% elif booking.booking_type == 'Flight' %}bi-airplane
+                                {% else %}bi-building{% endif %} me-1"></i>
+                            {{ booking.booking_type }} Booking
+                        </span>
+                        <h3 class="fw-bold mb-1">{{ booking.title }}</h3>
+                        <p class="text-white-50 mb-0">{{ booking.route_label }}</p>
+                    </div>
+                    <div class="text-md-end">
+                        <div class="small text-white-50">Booking ID</div>
+                        <div class="fs-5 fw-bold font-monospace">{{ booking.booking_id }}</div>
+                        <div class="mt-2">
+                            <span class="tg-status-badge {{ booking.status|lower }}">
+                                <i class="bi {% if booking.status == 'Confirmed' %}bi-check-circle-fill{% else %}bi-x-circle-fill{% endif %}"></i>
+                                {{ booking.status }}
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="p-4 p-md-5">
+                <div class="row g-4 mb-4">
+                    <div class="col-sm-6 col-md-4">
+                        <div class="small text-muted">{% if booking.booking_type == 'Hotel' %}Check-in{% else %}Travel Date{% endif %}</div>
+                        <div class="fw-bold">{{ booking.travel_date }}</div>
+                    </div>
+                    {% if booking.check_out_date %}
+                    <div class="col-sm-6 col-md-4">
+                        <div class="small text-muted">Check-out</div>
+                        <div class="fw-bold">{{ booking.check_out_date }} ({{ booking.nights }} night{{ 's' if booking.nights != 1 else '' }})</div>
+                    </div>
+                    {% else %}
+                    <div class="col-sm-6 col-md-4">
+                        <div class="small text-muted">Timings</div>
+                        <div class="fw-bold">{{ booking.departure_time }} → {{ booking.arrival_time }}</div>
+                        <div class="small text-muted">{{ booking.duration }}</div>
+                    </div>
+                    {% endif %}
+                    <div class="col-sm-6 col-md-4">
+                        <div class="small text-muted">Booked On</div>
+                        <div class="fw-semibold small">{{ booking.created_at|pretty_dt }}</div>
+                    </div>
+
+                    {% if booking.seats %}
+                    <div class="col-sm-6 col-md-4">
+                        <div class="small text-muted">Selected Seats</div>
+                        <div class="d-flex flex-wrap gap-1 mt-1">
+                            {% for seat in booking.seats %}
+                            <span class="badge bg-success">{{ seat }}</span>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    {% endif %}
+
+                    {% if booking.travel_class %}
+                    <div class="col-sm-6 col-md-4">
+                        <div class="small text-muted">Class / Category</div>
+                        <div class="fw-bold">{{ booking.travel_class }}</div>
+                    </div>
+                    {% endif %}
+
+                    <div class="col-sm-6 col-md-4">
+                        <div class="small text-muted">{% if booking.booking_type == 'Hotel' %}Guests / Rooms{% else %}Passengers{% endif %}</div>
+                        <div class="fw-bold">
+                            {{ booking.passenger_count }}
+                            {% if booking.rooms %} guest{{ 's' if booking.passenger_count != 1 else '' }} · {{ booking.rooms }} room{{ 's' if booking.rooms != 1 else '' }}{% endif %}
+                        </div>
+                    </div>
+                </div>
+
+                {% if booking.boarding_point %}
+                <div class="p-3 bg-light rounded-3 border mb-4 small">
+                    <div class="row g-2">
+                        <div class="col-md-6"><strong>Boarding:</strong> {{ booking.boarding_point }}</div>
+                        <div class="col-md-6"><strong>Dropping:</strong> {{ booking.dropping_point }}</div>
+                    </div>
+                </div>
+                {% endif %}
+
+                {% if booking.baggage %}
+                <div class="p-3 bg-light rounded-3 border mb-4 small">
+                    <i class="bi bi-luggage me-1 text-primary"></i><strong>Baggage Allowance:</strong> {{ booking.baggage }}
+                </div>
+                {% endif %}
+
+                <div class="tg-ticket-divider my-4"></div>
+
+                <div class="row g-3 align-items-center">
+                    <div class="col-md-7">
+                        <div class="small text-muted">Primary Traveler / Guest</div>
+                        <div class="fw-bold fs-6">{{ booking.passenger_name }}</div>
+                        <div class="small text-muted">
+                            {{ booking.user_email }}
+                            {% if booking.passenger_phone %} · {{ booking.passenger_phone }}{% endif %}
+                        </div>
+                        {% if booking.status == 'Cancelled' %}
+                        <div class="mt-2 small text-danger">
+                            <strong>Cancelled:</strong> {{ booking.cancelled_at|pretty_dt }}
+                            ({{ booking.cancellation_reason or 'Cancelled by user' }})
+                        </div>
+                        {% endif %}
+                    </div>
+                    <div class="col-md-5 text-md-end">
+                        <div class="small text-muted">Total Amount</div>
+                        <div class="display-6 fw-bold text-primary">{{ booking.total_price|inr }}</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-light px-4 py-3 border-top d-flex justify-content-between flex-wrap gap-2 no-print">
+                <div class="d-flex gap-2">
+                    <a href="{{ url_for('my_bookings') }}" class="btn btn-outline-secondary rounded-3">
+                        <i class="bi bi-arrow-left me-1"></i>My Bookings
+                    </a>
+                    <button type="button" onclick="window.print()" class="btn btn-outline-primary rounded-3">
+                        <i class="bi bi-printer me-1"></i>Print Ticket
+                    </button>
+                </div>
+
+                {% if booking.status == 'Confirmed' %}
+                <button type="button" class="btn btn-outline-danger rounded-3"
+                        data-bs-toggle="modal" data-bs-target="#cancelBookingModal">
+                    <i class="bi bi-x-circle me-1"></i>Cancel Booking
+                </button>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+{% if booking.status == 'Confirmed' %}
+<div class="modal fade" id="cancelBookingModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <form method="POST" action="{{ url_for('cancel_booking', booking_id=booking.booking_id) }}"
+              class="modal-content border-0 shadow-lg rounded-4">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <input type="hidden" name="redirect_to" value="summary">
+            <div class="modal-header border-0 pb-0">
+                <h5 class="modal-title fw-bold text-danger">Cancel Booking {{ booking.booking_id }}?</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <p class="small text-muted">
+                    This will mark your booking as <strong>Cancelled</strong>, release any reserved bus seats,
+                    record the change in your booking history, and trigger a cancellation email alert.
+                </p>
+                <label class="form-label fw-semibold small">Reason (optional)</label>
+                <input type="text" name="reason" class="form-control" placeholder="e.g., Change of travel plans">
+            </div>
+            <div class="modal-footer border-0 pt-0">
+                <button type="button" class="btn btn-outline-secondary rounded-3" data-bs-dismiss="modal">Keep Booking</button>
+                <button type="submit" class="btn btn-danger rounded-3">Confirm Cancellation</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endif %}
+{% endblock %}

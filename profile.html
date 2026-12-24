@@ -1,0 +1,121 @@
+{% extends "base.html" %}
+{% block title %}My Profile | TravelGo{% endblock %}
+
+{% block content %}
+<section class="tg-page-header">
+    <div class="container">
+        <h2 class="fw-bold mb-1"><i class="bi bi-person-badge me-2"></i>My Profile</h2>
+        <p class="text-white-50 mb-0">View your account details, travel statistics, and cloud connection status.</p>
+    </div>
+</section>
+
+<div class="container pt-5">
+    <div class="row g-4">
+        <div class="col-lg-4">
+            <div class="tg-card-static p-4 text-center mb-4">
+                <div class="rounded-circle bg-primary bg-opacity-10 text-primary mx-auto d-flex align-items-center justify-content-center mb-3"
+                     style="width: 78px; height: 78px; font-size: 2rem;">
+                    <i class="bi bi-person-fill"></i>
+                </div>
+                <h5 class="fw-bold mb-1">{{ user.full_name }}</h5>
+                <p class="text-muted small mb-3">{{ user.email }}</p>
+                <div class="text-start small border-top pt-3 d-grid gap-2">
+                    <div><span class="text-muted">User ID:</span> <code class="small">{{ user.user_id[:13] }}...</code></div>
+                    <div><span class="text-muted">City:</span> <strong>{{ user.city or 'Not specified' }}</strong></div>
+                    <div><span class="text-muted">Joined:</span> <strong>{{ user.created_at|pretty_dt }}</strong></div>
+                </div>
+            </div>
+
+            <div class="tg-card-static p-4">
+                <h6 class="fw-bold mb-3"><i class="bi bi-cloud-check me-2 text-primary"></i>Backend Configuration</h6>
+                <div class="small d-grid gap-2">
+                    <div>
+                        <span class="text-muted d-block">Data Store</span>
+                        <strong>{{ storage_status.mode }}</strong>
+                    </div>
+                    <div>
+                        <span class="text-muted d-block">Users Table</span>
+                        <code>{{ storage_status.users_table }}</code>
+                    </div>
+                    <div>
+                        <span class="text-muted d-block">Region</span>
+                        <strong>{{ storage_status.region }}</strong>
+                    </div>
+                    <div>
+                        <span class="text-muted d-block">Notifications</span>
+                        <strong>{{ sns_status.mode }}</strong>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-8">
+            <div class="row g-3 mb-4">
+                <div class="col-6 col-md-3">
+                    <div class="tg-card-static p-3 text-center">
+                        <div class="fs-4 fw-bold text-primary">{{ stats.total }}</div>
+                        <div class="small text-muted">Total</div>
+                    </div>
+                </div>
+                <div class="col-6 col-md-3">
+                    <div class="tg-card-static p-3 text-center">
+                        <div class="fs-4 fw-bold text-success">{{ stats.confirmed }}</div>
+                        <div class="small text-muted">Confirmed</div>
+                    </div>
+                </div>
+                <div class="col-6 col-md-3">
+                    <div class="tg-card-static p-3 text-center">
+                        <div class="fs-4 fw-bold text-danger">{{ stats.cancelled }}</div>
+                        <div class="small text-muted">Cancelled</div>
+                    </div>
+                </div>
+                <div class="col-6 col-md-3">
+                    <div class="tg-card-static p-3 text-center">
+                        <div class="fs-5 fw-bold text-dark">{{ stats.total_spent|inr }}</div>
+                        <div class="small text-muted">Confirmed Spend</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="tg-card-static p-4">
+                <h5 class="fw-bold mb-3">Update Profile Details</h5>
+                <form method="POST" action="{{ url_for('profile') }}">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Full Name</label>
+                            <input type="text" name="full_name" class="form-control"
+                                   value="{{ user.full_name }}" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Email Address</label>
+                            <input type="email" class="form-control" value="{{ user.email }}" disabled>
+                            <div class="form-text">Email is your unique account key.</div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Phone Number</label>
+                            <input type="tel" name="phone" class="form-control"
+                                   value="{{ user.phone or '' }}" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">City</label>
+                            <input type="text" name="city" class="form-control"
+                                   list="city-options" value="{{ user.city or '' }}">
+                        </div>
+                    </div>
+
+                    <div class="mt-4 d-flex gap-2">
+                        <button type="submit" class="btn btn-tg-primary">
+                            <i class="bi bi-check2-circle me-1"></i>Save Changes
+                        </button>
+                        <a href="{{ url_for('my_bookings') }}" class="btn btn-outline-secondary rounded-3">
+                            View My Bookings
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

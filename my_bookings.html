@@ -1,0 +1,212 @@
+{% extends "base.html" %}
+{% block title %}My Bookings | TravelGo{% endblock %}
+
+{# Explicitly pass csrf token into macro so it works in every Jinja2 scope #}
+{% macro render_booking_card(booking, token) %}
+<div class="tg-card p-4">
+    <div class="row g-3 align-items-center">
+        <div class="col-lg-5">
+            <div class="d-flex align-items-center gap-2 mb-2 flex-wrap">
+                <span class="badge bg-primary bg-opacity-10 text-primary">
+                    <i class="bi
+                        {% if booking.booking_type == 'Bus' %}bi-bus-front
+                        {% elif booking.booking_type == 'Train' %}bi-train-front
+                        {% elif booking.booking_type == 'Flight' %}bi-airplane
+                        {% else %}bi-building{% endif %} me-1"></i>
+                    {{ booking.booking_type }}
+                </span>
+                <span class="font-monospace small fw-semibold text-muted">{{ booking.booking_id }}</span>
+                <span class="tg-status-badge {{ booking.status|lower }}">{{ booking.status }}</span>
+            </div>
+            <h5 class="fw-bold mb-1">{{ booking.title }}</h5>
+            <div class="small text-muted">{{ booking.route_label }}</div>
+            {% if booking.seats %}
+            <div class="small mt-1">
+                <strong>Seats:</strong> {{ booking.seats|join(', ') }}
+            </div>
+            {% endif %}
+        </div>
+
+        <div class="col-lg-4">
+            <div class="small text-muted">Travel / Check-in Date</div>
+            <div class="fw-semibold">
+                {{ booking.travel_date }}
+                {% if booking.check_out_date %} → {{ booking.check_out_date }}{% endif %}
+            </div>
+            {% if booking.departure_time %}
+            <div class="small text-muted">{{ booking.departure_time }} – {{ booking.arrival_time }}</div>
+            {% endif %}
+            <div class="small text-muted mt-1">Booked: {{ booking.created_at|pretty_dt }}</div>
+        </div>
+
+        <div class="col-lg-3 text-lg-end">
+            <div class="tg-price mb-2">{{ booking.total_price|inr }}</div>
+            <div class="d-flex justify-content-lg-end gap-2 flex-wrap">
+                <a href="{{ url_for('booking_summary', booking_id=booking.booking_id) }}"
+                   class="btn btn-sm btn-tg-primary">
+                    View Summary
+                </a>
+                {% if booking.status == 'Confirmed' %}
+                <form method="POST" action="{{ url_for('cancel_booking', booking_id=booking.booking_id) }}"
+                      onsubmit="return confirm('Cancel booking {{ booking.booking_id }}?');">
+                    <input type="hidden" name="csrf_token" value="{{ token }}">
+                    <input type="hidden" name="redirect_to" value="my_bookings">
+                    <button type="submit" class="btn btn-sm btn-outline-danger rounded-3">
+                        Cancel
+                    </button>
+                </form>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endmacro %}
+
+{% block content %}
+<section class="tg-page-header">
+    <div class="container">
+        <h2 class="fw-bold mb-1"><i class="bi bi-ticket-perforated-fill me-2"></i>My Bookings</h2>
+        <p class="text-white-50 mb-0">Track confirmed trips, manage cancellations, and inspect your full booking history.</p>
+    </div>
+</section>
+
+<div class="container pt-5">
+    <!-- Summary Counters -->
+    <div class="row g-3 mb-4">
+        <div class="col-6 col-md-3">
+            <div class="tg-card-static p-3 text-center">
+                <div class="fs-4 fw-bold text-primary">{{ counts.all }}</div>
+                <div class="small text-muted">Total Bookings</div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="tg-card-static p-3 text-center">
+                <div class="fs-4 fw-bold text-success">{{ counts.confirmed }}</div>
+                <div class="small text-muted">Confirmed</div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="tg-card-static p-3 text-center">
+                <div class="fs-4 fw-bold text-danger">{{ counts.cancelled }}</div>
+                <div class="small text-muted">Cancelled</div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="tg-card-static p-3 text-center">
+                <div class="fs-4 fw-bold text-dark">{{ counts.history }}</div>
+                <div class="small text-muted">History Events</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Type Filter Pills -->
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
+        <div class="d-flex flex-wrap gap-2">
+            {% for t in ['All', 'Bus', 'Train', 'Flight', 'Hotel'] %}
+            <a href="{{ url_for('my_bookings', type=t) }}"
+               class="btn btn-sm rounded-pill {% if active_type == t %}btn-primary{% else %}btn-outline-secondary{% endif %}">
+                {{ t }}
+            </a>
+            {% endfor %}
+        </div>
+        <span class="small text-muted">
+            <i class="bi bi-database me-1"></i>Source: {{ storage_status.mode }}
+        </span>
+    </div>
+
+    <!-- Tabs -->
+    <ul class="nav nav-pills mb-4 gap-2" role="tablist">
+        <li class="nav-item" role="presentation">
+            <button class="nav-link active rounded-pill px-4" data-bs-toggle="pill" data-bs-target="#tab-all" type="button">
+                All ({{ bookings|length }})
+            </button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link rounded-pill px-4" data-bs-toggle="pill" data-bs-target="#tab-confirmed" type="button">
+                Confirmed ({{ confirmed_bookings|length }})
+            </button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link rounded-pill px-4" data-bs-toggle="pill" data-bs-target="#tab-cancelled" type="button">
+                Cancelled ({{ cancelled_bookings|length }})
+            </button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link rounded-pill px-4" data-bs-toggle="pill" data-bs-target="#tab-history" type="button">
+                <i class="bi bi-clock-history me-1"></i>History ({{ history|length }})
+            </button>
+        </li>
+    </ul>
+
+    <div class="tab-content">
+        <!-- All -->
+        <div class="tab-pane fade show active" id="tab-all">
+            {% if bookings %}
+            <div class="d-grid gap-3">
+                {% for booking in bookings %}{{ render_booking_card(booking, csrf_token()) }}{% endfor %}
+            </div>
+            {% else %}
+            <div class="tg-card-static p-5 text-center">
+                <i class="bi bi-journal-x fs-1 text-muted mb-2 d-block"></i>
+                <h5 class="fw-bold">No bookings yet</h5>
+                <p class="text-muted mb-3">Ready for your next trip? Search buses, trains, flights, or hotels to get started.</p>
+                <a href="{{ url_for('index') }}" class="btn btn-tg-accent">Explore Trips</a>
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- Confirmed -->
+        <div class="tab-pane fade" id="tab-confirmed">
+            {% if confirmed_bookings %}
+            <div class="d-grid gap-3">
+                {% for booking in confirmed_bookings %}{{ render_booking_card(booking, csrf_token()) }}{% endfor %}
+            </div>
+            {% else %}
+            <div class="tg-card-static p-4 text-center text-muted">No confirmed bookings found.</div>
+            {% endif %}
+        </div>
+
+        <!-- Cancelled -->
+        <div class="tab-pane fade" id="tab-cancelled">
+            {% if cancelled_bookings %}
+            <div class="d-grid gap-3">
+                {% for booking in cancelled_bookings %}{{ render_booking_card(booking, csrf_token()) }}{% endfor %}
+            </div>
+            {% else %}
+            <div class="tg-card-static p-4 text-center text-muted">No cancelled bookings found.</div>
+            {% endif %}
+        </div>
+
+        <!-- Booking History Timeline -->
+        <div class="tab-pane fade" id="tab-history">
+            {% if history %}
+            <div class="tg-card-static p-4">
+                <h6 class="fw-bold mb-4">Audit Timeline ({{ storage_status.history_table }})</h6>
+                {% for ev in history %}
+                <div class="tg-history-item">
+                    <span class="tg-history-dot {% if ev.action == 'CANCELLED' %}cancelled{% endif %}"></span>
+                    <div class="d-flex justify-content-between align-items-start flex-wrap gap-2">
+                        <div>
+                            <span class="badge {% if ev.action == 'CANCELLED' %}bg-danger{% else %}bg-success{% endif %} me-1">
+                                {{ ev.action }}
+                            </span>
+                            <strong>{{ ev.booking_type }} — {{ ev.title }}</strong>
+                            <div class="small text-muted">
+                                Booking ID: <code>{{ ev.booking_id }}</code> · {{ ev.note }}
+                            </div>
+                        </div>
+                        <div class="text-end">
+                            <div class="fw-bold">{{ ev.amount|inr }}</div>
+                            <div class="small text-muted">{{ ev.timestamp|pretty_dt }}</div>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="tg-card-static p-4 text-center text-muted">No history events recorded yet.</div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

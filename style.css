@@ -1,0 +1,608 @@
+/* ==========================================================================
+   TravelGo Custom Stylesheet
+   Modern, responsive travel booking design layered on top of Bootstrap 5
+   ========================================================================== */
+
+:root {
+    --tg-navy: #0b2545;
+    --tg-navy-soft: #133b6e;
+    --tg-primary: #0284c7;
+    --tg-primary-dark: #0369a1;
+    --tg-accent: #f97316;
+    --tg-accent-dark: #ea580c;
+    --tg-teal: #0d9488;
+    --tg-bg: #f4f7fb;
+    --tg-surface: #ffffff;
+    --tg-text: #1e293b;
+    --tg-muted: #64748b;
+    --tg-border: #e2e8f0;
+    --tg-radius: 16px;
+    --tg-shadow: 0 10px 30px rgba(11, 37, 69, 0.08);
+    --tg-shadow-lg: 0 20px 45px rgba(11, 37, 69, 0.14);
+}
+
+html,
+body {
+    font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background-color: var(--tg-bg);
+    color: var(--tg-text);
+    min-height: 100vh;
+}
+
+body {
+    display: flex;
+    flex-direction: column;
+}
+
+main {
+    flex: 1 0 auto;
+}
+
+/* ---------- Navbar ---------- */
+.tg-navbar {
+    background: linear-gradient(90deg, var(--tg-navy) 0%, #10325e 100%);
+    box-shadow: 0 4px 18px rgba(11, 37, 69, 0.18);
+    padding: 0.7rem 0;
+}
+
+.tg-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    font-weight: 800;
+    font-size: 1.35rem;
+    color: #ffffff !important;
+    letter-spacing: -0.02em;
+    text-decoration: none;
+}
+
+.tg-brand-icon {
+    width: 38px;
+    height: 38px;
+    border-radius: 11px;
+    background: linear-gradient(135deg, #38bdf8 0%, #0284c7 55%, #f97316 100%);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    box-shadow: 0 4px 12px rgba(2, 132, 199, 0.45);
+}
+
+.tg-navbar .nav-link {
+    color: rgba(255, 255, 255, 0.85) !important;
+    font-weight: 500;
+    font-size: 0.94rem;
+    padding: 0.45rem 0.85rem !important;
+    border-radius: 999px;
+    transition: all 0.2s ease;
+}
+
+.tg-navbar .nav-link:hover,
+.tg-navbar .nav-link.active {
+    color: #ffffff !important;
+    background-color: rgba(255, 255, 255, 0.14);
+}
+
+.tg-mode-pill {
+    font-size: 0.72rem;
+    font-weight: 600;
+    padding: 0.25rem 0.65rem;
+    border-radius: 999px;
+    letter-spacing: 0.02em;
+}
+
+.tg-mode-pill.local {
+    background: rgba(251, 191, 36, 0.18);
+    color: #fde68a;
+    border: 1px solid rgba(251, 191, 36, 0.35);
+}
+
+.tg-mode-pill.aws {
+    background: rgba(16, 185, 129, 0.2);
+    color: #a7f3d0;
+    border: 1px solid rgba(16, 185, 129, 0.4);
+}
+
+/* ---------- Buttons ---------- */
+.btn-tg-primary {
+    background: linear-gradient(135deg, var(--tg-primary) 0%, #0369a1 100%);
+    color: #fff;
+    border: none;
+    font-weight: 600;
+    border-radius: 10px;
+    padding: 0.58rem 1.25rem;
+    transition: transform 0.15s ease, box-shadow 0.2s ease;
+}
+
+.btn-tg-primary:hover,
+.btn-tg-primary:focus {
+    background: linear-gradient(135deg, #0369a1 0%, var(--tg-navy) 100%);
+    color: #fff;
+    transform: translateY(-1px);
+    box-shadow: 0 8px 18px rgba(2, 132, 199, 0.3);
+}
+
+.btn-tg-accent {
+    background: linear-gradient(135deg, var(--tg-accent) 0%, var(--tg-accent-dark) 100%);
+    color: #fff;
+    border: none;
+    font-weight: 600;
+    border-radius: 10px;
+    padding: 0.6rem 1.35rem;
+    transition: transform 0.15s ease, box-shadow 0.2s ease;
+}
+
+.btn-tg-accent:hover,
+.btn-tg-accent:focus {
+    background: linear-gradient(135deg, #ea580c 0%, #c2410c 100%);
+    color: #fff;
+    transform: translateY(-1px);
+    box-shadow: 0 8px 18px rgba(249, 115, 22, 0.35);
+}
+
+/* ---------- Hero Section ---------- */
+.tg-hero {
+    position: relative;
+    background:
+        radial-gradient(circle at 85% 20%, rgba(56, 189, 248, 0.28), transparent 45%),
+        radial-gradient(circle at 12% 80%, rgba(249, 115, 22, 0.22), transparent 42%),
+        linear-gradient(135deg, #0b2545 0%, #134074 55%, #0e7490 100%);
+    color: #ffffff;
+    padding: 4rem 0 6.5rem;
+    overflow: hidden;
+}
+
+.tg-hero-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    background: rgba(255, 255, 255, 0.14);
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    border-radius: 999px;
+    padding: 0.35rem 0.9rem;
+    font-size: 0.82rem;
+    font-weight: 600;
+    margin-bottom: 1rem;
+}
+
+.tg-hero h1 {
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    line-height: 1.15;
+}
+
+.tg-hero-subtitle {
+    color: rgba(255, 255, 255, 0.85);
+    font-size: 1.08rem;
+    max-width: 600px;
+}
+
+.tg-search-wrapper {
+    margin-top: -4.2rem;
+    position: relative;
+    z-index: 10;
+}
+
+.tg-search-card {
+    background: var(--tg-surface);
+    border-radius: 20px;
+    box-shadow: var(--tg-shadow-lg);
+    border: 1px solid rgba(226, 232, 240, 0.8);
+    overflow: hidden;
+}
+
+.tg-search-tabs {
+    background: #f8fafc;
+    border-bottom: 1px solid var(--tg-border);
+    padding: 0.65rem 0.85rem 0;
+    gap: 0.35rem;
+}
+
+.tg-search-tabs .nav-link {
+    border: none;
+    color: var(--tg-muted);
+    font-weight: 600;
+    padding: 0.7rem 1.25rem;
+    border-radius: 12px 12px 0 0;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    transition: all 0.2s ease;
+}
+
+.tg-search-tabs .nav-link:hover {
+    color: var(--tg-navy);
+    background: rgba(2, 132, 199, 0.06);
+}
+
+.tg-search-tabs .nav-link.active {
+    color: var(--tg-primary);
+    background: #ffffff;
+    box-shadow: 0 -2px 10px rgba(11, 37, 69, 0.05);
+    border-bottom: 3px solid var(--tg-primary);
+}
+
+.tg-swap-btn {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    border: 1px solid var(--tg-border);
+    background: #f8fafc;
+    color: var(--tg-primary);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: transform 0.25s ease, background-color 0.2s ease;
+}
+
+.tg-swap-btn:hover {
+    background: var(--tg-primary);
+    color: #fff;
+    border-color: var(--tg-primary);
+    transform: rotate(180deg);
+}
+
+/* ---------- Page Header Banner ---------- */
+.tg-page-header {
+    background: linear-gradient(125deg, var(--tg-navy) 0%, #154c79 65%, #0284c7 100%);
+    color: #fff;
+    padding: 2.2rem 0 2.6rem;
+    margin-bottom: -1.6rem;
+}
+
+.tg-filter-card {
+    background: #ffffff;
+    border-radius: var(--tg-radius);
+    box-shadow: var(--tg-shadow);
+    border: 1px solid var(--tg-border);
+    padding: 1.25rem 1.4rem;
+    position: relative;
+    z-index: 5;
+}
+
+/* ---------- Cards ---------- */
+.tg-card {
+    background: var(--tg-surface);
+    border-radius: var(--tg-radius);
+    border: 1px solid var(--tg-border);
+    box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04);
+    transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+.tg-card:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--tg-shadow);
+    border-color: #cbd5e1;
+}
+
+.tg-card-static {
+    background: var(--tg-surface);
+    border-radius: var(--tg-radius);
+    border: 1px solid var(--tg-border);
+    box-shadow: 0 6px 20px rgba(15, 23, 42, 0.05);
+}
+
+.tg-service-icon {
+    width: 54px;
+    height: 54px;
+    border-radius: 14px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.45rem;
+}
+
+.tg-hotel-banner {
+    height: 165px;
+    border-radius: 14px 14px 0 0;
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    align-items: flex-end;
+    padding: 1rem;
+    color: #fff;
+}
+
+.tg-hotel-banner::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to top, rgba(11, 37, 69, 0.65), transparent 60%);
+}
+
+.tg-hotel-banner > * {
+    position: relative;
+    z-index: 2;
+}
+
+.tg-route-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.38rem 0.85rem;
+    border-radius: 999px;
+    background: #eff6ff;
+    color: var(--tg-primary-dark);
+    font-size: 0.84rem;
+    font-weight: 600;
+    text-decoration: none;
+    border: 1px solid #bfdbfe;
+    transition: all 0.2s ease;
+}
+
+.tg-route-chip:hover {
+    background: var(--tg-primary);
+    color: #fff;
+    border-color: var(--tg-primary);
+}
+
+.tg-amenity-badge {
+    font-size: 0.74rem;
+    font-weight: 500;
+    background: #f1f5f9;
+    color: #334155;
+    border-radius: 6px;
+    padding: 0.24rem 0.55rem;
+}
+
+.tg-price {
+    font-size: 1.45rem;
+    font-weight: 800;
+    color: var(--tg-navy);
+    letter-spacing: -0.02em;
+}
+
+.tg-timeline-line {
+    height: 2px;
+    background: repeating-linear-gradient(
+        to right,
+        #94a3b8 0,
+        #94a3b8 6px,
+        transparent 6px,
+        transparent 11px
+    );
+    position: relative;
+    margin: 0.35rem 0;
+}
+
+/* ---------- Bus Interactive Seat Map ---------- */
+.bus-cabin {
+    background: #f8fafc;
+    border: 2px solid #cbd5e1;
+    border-radius: 24px;
+    padding: 1.5rem 1.2rem;
+    max-width: 390px;
+    margin: 0 auto;
+}
+
+.bus-front {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 2px dashed #cbd5e1;
+    padding-bottom: 0.85rem;
+    margin-bottom: 1.1rem;
+    color: var(--tg-muted);
+    font-size: 0.82rem;
+    font-weight: 600;
+}
+
+.seat-row {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr) 36px repeat(2, 1fr);
+    gap: 0.65rem;
+    margin-bottom: 0.7rem;
+    align-items: center;
+}
+
+.seat-btn {
+    height: 46px;
+    border-radius: 10px 10px 6px 6px;
+    border: 2px solid #0284c7;
+    background: #ffffff;
+    color: #0369a1;
+    font-weight: 700;
+    font-size: 0.82rem;
+    cursor: pointer;
+    transition: all 0.16s ease;
+    position: relative;
+}
+
+.seat-btn::after {
+    content: "";
+    position: absolute;
+    left: 6px;
+    right: 6px;
+    bottom: 2px;
+    height: 4px;
+    border-radius: 3px;
+    background: currentColor;
+    opacity: 0.25;
+}
+
+.seat-btn:hover:not(:disabled) {
+    background: #e0f2fe;
+    transform: translateY(-2px);
+}
+
+.seat-btn.selected {
+    background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+    border-color: #047857;
+    color: #ffffff;
+    box-shadow: 0 4px 12px rgba(16, 185, 129, 0.35);
+}
+
+.seat-btn.booked,
+.seat-btn:disabled {
+    background: #e2e8f0;
+    border-color: #cbd5e1;
+    color: #94a3b8;
+    cursor: not-allowed;
+}
+
+.seat-legend-box {
+    width: 18px;
+    height: 18px;
+    border-radius: 5px;
+    display: inline-block;
+    vertical-align: middle;
+}
+
+.seat-legend-box.available {
+    border: 2px solid #0284c7;
+    background: #fff;
+}
+
+.seat-legend-box.selected {
+    background: #10b981;
+    border: 2px solid #047857;
+}
+
+.seat-legend-box.booked {
+    background: #e2e8f0;
+    border: 2px solid #cbd5e1;
+}
+
+/* ---------- Ticket / Booking Summary ---------- */
+.tg-ticket {
+    background: #ffffff;
+    border-radius: 20px;
+    overflow: hidden;
+    box-shadow: var(--tg-shadow-lg);
+    border: 1px solid var(--tg-border);
+}
+
+.tg-ticket-header {
+    background: linear-gradient(125deg, var(--tg-navy) 0%, #0369a1 100%);
+    color: #fff;
+    padding: 1.75rem 2rem;
+}
+
+.tg-ticket-divider {
+    border-top: 2px dashed #cbd5e1;
+    position: relative;
+}
+
+.tg-status-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.32rem 0.85rem;
+    border-radius: 999px;
+    font-size: 0.8rem;
+    font-weight: 700;
+}
+
+.tg-status-badge.confirmed {
+    background: #dcfce7;
+    color: #166534;
+}
+
+.tg-status-badge.cancelled {
+    background: #fee2e2;
+    color: #991b1b;
+}
+
+/* ---------- Booking History Timeline ---------- */
+.tg-history-item {
+    position: relative;
+    padding-left: 2rem;
+    padding-bottom: 1.25rem;
+    border-left: 2px solid #e2e8f0;
+}
+
+.tg-history-item:last-child {
+    border-left-color: transparent;
+    padding-bottom: 0;
+}
+
+.tg-history-dot {
+    position: absolute;
+    left: -9px;
+    top: 2px;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: var(--tg-primary);
+    border: 3px solid #fff;
+    box-shadow: 0 0 0 2px var(--tg-primary);
+}
+
+.tg-history-dot.cancelled {
+    background: #ef4444;
+    box-shadow: 0 0 0 2px #ef4444;
+}
+
+/* ---------- Auth Pages ---------- */
+.tg-auth-card {
+    max-width: 480px;
+    margin: 2.5rem auto;
+    border-radius: 20px;
+    box-shadow: var(--tg-shadow-lg);
+    overflow: hidden;
+    background: #fff;
+    border: 1px solid var(--tg-border);
+}
+
+.tg-auth-top {
+    background: linear-gradient(135deg, var(--tg-navy) 0%, #0284c7 100%);
+    color: #fff;
+    padding: 1.8rem 2rem;
+}
+
+/* ---------- Footer ---------- */
+.tg-footer {
+    background: var(--tg-navy);
+    color: rgba(255, 255, 255, 0.78);
+    margin-top: 4rem;
+    padding: 2.8rem 0 1.6rem;
+}
+
+.tg-footer a {
+    color: rgba(255, 255, 255, 0.75);
+    text-decoration: none;
+}
+
+.tg-footer a:hover {
+    color: #ffffff;
+}
+
+/* ---------- Responsive Tweaks ---------- */
+@media (max-width: 767.98px) {
+    .tg-hero {
+        padding: 2.8rem 0 5.5rem;
+    }
+
+    .tg-search-tabs .nav-link {
+        padding: 0.55rem 0.85rem;
+        font-size: 0.86rem;
+    }
+
+    .seat-row {
+        gap: 0.45rem;
+        grid-template-columns: repeat(2, 1fr) 22px repeat(2, 1fr);
+    }
+
+    .tg-ticket-header {
+        padding: 1.3rem 1.25rem;
+    }
+}
+
+/* ---------- Print Support (Booking Ticket) ---------- */
+@media print {
+    .no-print,
+    .tg-navbar,
+    .tg-footer,
+    .alert {
+        display: none !important;
+    }
+
+    body {
+        background: #ffffff !important;
+    }
+
+    .tg-ticket {
+        box-shadow: none !important;
+        border: 1px solid #cbd5e1 !important;
+    }
+}
